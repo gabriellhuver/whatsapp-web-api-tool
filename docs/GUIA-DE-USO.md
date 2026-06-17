@@ -287,32 +287,137 @@ curl -X POST http://localhost:3000/api/v1/webhooks/ID_DO_WEBHOOK/test \
 
 ## 8. MCP (Cursor / Claude)
 
-O MCP permite que agentes de IA controlem instâncias WhatsApp via ferramentas.
+O MCP (Model Context Protocol) permite que agentes de IA usem o WhatsApp como ferramenta — listar instâncias, ler QR Code, enviar mensagens, etc.
 
-### Configurar no Cursor
+### Pré-requisitos
 
-1. Copie o template:
+Antes de configurar o MCP:
+
+1. **MongoDB e Redis** rodando (local ou via Docker)
+2. **Servidor API** ativo — `npm run dev` ou `docker compose up`
+3. **API Key** criada em **Dashboard → API Keys** (recomendado)
+
+### Instalação no Cursor (passo a passo)
+
+**1.** Na raiz do projeto, copie o template:
 
 ```bash
 mkdir -p .cursor
 cp mcp/cursor-mcp.json .cursor/mcp.json
 ```
 
-2. Edite `.cursor/mcp.json` com os caminhos absolutos do seu sistema (veja exemplos no [README](../README.md#mcp-server)).
+**2.** Edite `.cursor/mcp.json` com os **caminhos absolutos** do seu computador.
 
-3. Crie uma API Key no dashboard e adicione em `API_KEY` no env do MCP.
+**macOS / Linux** — exemplo:
 
-4. Reinicie o Cursor e verifique em **Settings → MCP**.
+```json
+{
+  "mcpServers": {
+    "agentbridge": {
+      "command": "node",
+      "args": [
+        "/Users/SEU_USUARIO/dev/agentbridge/whatsapp-web-api-tool/src/mcp/server.js"
+      ],
+      "env": {
+        "NODE_ENV": "development",
+        "MONGODB_URI": "mongodb://localhost:27017/whatsapp-platform",
+        "REDIS_HOST": "localhost",
+        "REDIS_PORT": "6379",
+        "SESSIONS_PATH": "/Users/SEU_USUARIO/dev/agentbridge/whatsapp-web-api-tool/sessions",
+        "PUPPETEER_EXECUTABLE_PATH": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+        "PUPPETEER_HEADLESS": "true",
+        "API_KEY": "wp_sua_chave_criada_no_dashboard"
+      }
+    }
+  }
+}
+```
+
+**Windows** — exemplo:
+
+```json
+{
+  "mcpServers": {
+    "agentbridge": {
+      "command": "node",
+      "args": [
+        "C:\\Users\\SEU_USUARIO\\dev\\agentbridge\\whatsapp-web-api-tool\\src\\mcp\\server.js"
+      ],
+      "env": {
+        "NODE_ENV": "development",
+        "MONGODB_URI": "mongodb://localhost:27017/whatsapp-platform",
+        "REDIS_HOST": "localhost",
+        "REDIS_PORT": "6379",
+        "SESSIONS_PATH": "C:\\Users\\SEU_USUARIO\\dev\\agentbridge\\whatsapp-web-api-tool\\sessions",
+        "PUPPETEER_EXECUTABLE_PATH": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+        "PUPPETEER_HEADLESS": "true",
+        "API_KEY": "wp_sua_chave_criada_no_dashboard"
+      }
+    }
+  }
+}
+```
+
+**3.** Substitua nos exemplos acima:
+
+| Campo | O que colocar |
+|-------|----------------|
+| `args[0]` | Caminho absoluto até `src/mcp/server.js` |
+| `SESSIONS_PATH` | Caminho absoluto da pasta `sessions/` do projeto |
+| `PUPPETEER_EXECUTABLE_PATH` | Caminho do Chrome/Chromium instalado |
+| `API_KEY` | Chave `wp_...` criada no dashboard |
+
+**4.** Reinicie o Cursor (ou abra **Settings → MCP**) e confirme que `agentbridge` aparece **conectado** (indicador verde).
+
+**5.** Teste no chat do Cursor:
+
+```
+Liste as instâncias WhatsApp disponíveis
+```
+
+O agente deve chamar a ferramenta `list_instances` e retornar o resultado.
+
+### Usando com Docker
+
+Se a API roda em Docker (`docker compose up`), o MCP no host ainda conecta ao mesmo banco exposto na porta local:
+
+```json
+"MONGODB_URI": "mongodb://localhost:27017/whatsapp-platform",
+"REDIS_HOST": "localhost",
+"REDIS_PORT": "6379"
+```
+
+> As sessões WhatsApp ficam no volume Docker. Para operações ao vivo (enviar mensagem, listar chats), mantenha o container `api` rodando com a instância conectada.
+
+### Testar o MCP manualmente (opcional)
+
+```bash
+npm run mcp
+```
+
+O processo inicia em modo stdio (fica aguardando o cliente MCP conectar). Use o Cursor para conectar — não é necessário rodar `npm run mcp` separado; o Cursor inicia o processo automaticamente via `.cursor/mcp.json`.
 
 ### Importante
 
-- O MCP roda em **processo separado** (`npm run mcp`)
-- Para enviar mensagens e listar chats de uma sessão **já conectada**, o servidor API (`npm run dev`) também precisa estar rodando
-- O MCP gerencia instâncias via banco/filas; operações ao vivo usam o browser do processo da API
+- O MCP roda em **processo separado** do servidor HTTP
+- Para **enviar mensagens** e **listar chats** de uma sessão já conectada, o servidor API (`npm run dev` ou Docker) também precisa estar rodando
+- O MCP gerencia instâncias via banco/filas; o browser WhatsApp ativo fica no processo da API
 
 ### Ferramentas disponíveis
 
-`list_instances`, `get_instance`, `start_instance`, `stop_instance`, `get_qrcode`, `send_message`, `list_chats`, `list_contacts`, `list_groups`, entre outras.
+| Ferramenta | Descrição |
+|------------|-----------|
+| `list_instances` | Lista todas as instâncias |
+| `get_instance` | Detalhes de uma instância |
+| `get_instance_status` | Status atual |
+| `start_instance` / `stop_instance` / `restart_instance` | Controle de ciclo de vida |
+| `get_qrcode` / `get_pairing_code` | Autenticação WhatsApp |
+| `send_message` / `send_media` | Envio de mensagens |
+| `list_chats` / `get_chat` | Conversas |
+| `list_contacts` / `list_groups` | Contatos e grupos |
+| `get_profile` | Perfil do número conectado |
+
+Template versionado em [`mcp/cursor-mcp.json`](../mcp/cursor-mcp.json).
 
 ---
 

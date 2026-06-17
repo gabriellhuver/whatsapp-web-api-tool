@@ -85,7 +85,7 @@ Gostou do projeto ou quer acompanhar o produto comercial?
 
 Respondemos por lá.
 
-**Guia completo:** [docs/GUIA-DE-USO.md](docs/GUIA-DE-USO.md)
+**Guia completo:** [docs/GUIA-DE-USO.md](docs/GUIA-DE-USO.md) (instalação, API, webhooks, **MCP passo a passo**)
 
 ### Desenvolvimento Local
 
