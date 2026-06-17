@@ -1,0 +1,65 @@
+services:
+  api:
+    build: .
+    container_name: whatsapp-api
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      MONGODB_URI: mongodb://mongodb:27017/whatsapp-platform
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      SESSIONS_PATH: /app/sessions
+      PUPPETEER_EXECUTABLE_PATH: /usr/bin/chromium
+      PUPPETEER_HEADLESS: "true"
+      JWT_SECRET: ${JWT_SECRET:-change-me-to-a-strong-secret-key}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-change-me-to-a-strong-refresh-secret}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@localhost}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin123}
+      API_KEY: ${API_KEY:-}
+    volumes:
+      - whatsapp_sessions:/app/sessions
+      - whatsapp_uploads:/app/uploads
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    shm_size: "2gb"
+
+  mongodb:
+    image: mongo:7
+    container_name: whatsapp-mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: whatsapp-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  whatsapp_sessions:
+  whatsapp_uploads:
+  mongodb_data:
+  redis_data:

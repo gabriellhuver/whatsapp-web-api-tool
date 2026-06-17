@@ -1,0 +1,164 @@
+<%- include('../partials/header') %>
+
+<div class="page-header mb-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+  <div>
+    <h2 class="mb-0"><i class="bi bi-grid-1x2"></i> Dashboard</h2>
+    <small class="text-muted">Gerenciamento de instâncias WhatsApp</small>
+  </div>
+  <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#createInstanceModal">
+    <i class="bi bi-plus-lg"></i> Nova Instância
+  </button>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md">
+    <div class="card stat-card">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="stat-icon bg-secondary-subtle"><i class="bi bi-phone"></i></div>
+        <div>
+          <div class="stat-label">Total</div>
+          <div class="stat-value" id="stat-total"><%= stats.totalInstances %></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md">
+    <div class="card stat-card stat-connected">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="stat-icon bg-success-subtle"><i class="bi bi-check-circle"></i></div>
+        <div>
+          <div class="stat-label">Conectadas</div>
+          <div class="stat-value text-success" id="stat-connected"><%= stats.connected %></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md">
+    <div class="card stat-card">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="stat-icon bg-secondary-subtle"><i class="bi bi-x-circle"></i></div>
+        <div>
+          <div class="stat-label">Desconectadas</div>
+          <div class="stat-value" id="stat-disconnected"><%= stats.disconnected %></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md">
+    <div class="card stat-card stat-error">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="stat-icon bg-danger-subtle"><i class="bi bi-exclamation-triangle"></i></div>
+        <div>
+          <div class="stat-label">Erros</div>
+          <div class="stat-value text-danger" id="stat-errors"><%= stats.errors %></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md">
+    <div class="card stat-card stat-messages">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="stat-icon bg-primary-subtle"><i class="bi bi-chat-text"></i></div>
+        <div>
+          <div class="stat-label">Msgs hoje</div>
+          <div class="stat-value text-primary" id="stat-messages"><%= stats.messagesToday %></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span><i class="bi bi-list-ul"></i> Instâncias</span>
+    <span class="badge bg-secondary" id="instances-count"><%= instances.length %> total</span>
+  </div>
+  <div class="card-body p-0">
+    <% if (!instances.length) { %>
+    <div class="empty-state py-5">
+      <i class="bi bi-phone display-4"></i>
+      <p class="mt-3 mb-2">Nenhuma instância criada</p>
+      <button class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#createInstanceModal">
+        <i class="bi bi-plus-lg"></i> Criar primeira instância
+      </button>
+    </div>
+    <% } else { %>
+    <div class="table-responsive">
+      <table class="table table-hover table-dark mb-0" id="instances-table">
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>Número</th>
+            <th>Status</th>
+            <th>Plataforma</th>
+            <th>Última Atividade</th>
+            <th class="text-end">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% instances.forEach(function(inst) { %>
+          <tr data-instance-id="<%= inst.id %>">
+            <td>
+              <a href="/dashboard/instances/<%= inst.id %>" class="instance-link">
+                <i class="bi bi-whatsapp text-success me-1"></i><%= inst.name %>
+              </a>
+            </td>
+            <td class="cell-phone"><%= inst.phoneNumber || '—' %></td>
+            <td>
+              <span class="badge status-badge bg-<%= statusColor(inst.status) %>" data-status="<%= inst.status %>">
+                <%= statusLabel(inst.status) %>
+              </span>
+            </td>
+            <td class="cell-platform"><%= inst.platform || '—' %></td>
+            <td class="cell-activity"><%= inst.lastActivityAt ? new Date(inst.lastActivityAt).toLocaleString('pt-BR') : '—' %></td>
+            <td class="text-end">
+              <div class="btn-group btn-group-sm">
+                <button class="btn btn-outline-success btn-start" data-id="<%= inst.id %>" title="Iniciar"><i class="bi bi-play-fill"></i></button>
+                <button class="btn btn-outline-warning btn-stop" data-id="<%= inst.id %>" title="Parar"><i class="bi bi-stop-fill"></i></button>
+                <button class="btn btn-outline-info btn-restart" data-id="<%= inst.id %>" title="Reiniciar"><i class="bi bi-arrow-clockwise"></i></button>
+                <a href="/dashboard/instances/<%= inst.id %>" class="btn btn-outline-primary" title="Detalhes"><i class="bi bi-eye"></i></a>
+                <button class="btn btn-outline-danger btn-delete" data-id="<%= inst.id %>" title="Excluir"><i class="bi bi-trash"></i></button>
+              </div>
+            </td>
+          </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+    <% } %>
+  </div>
+</div>
+
+<div class="modal fade" id="createInstanceModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-plus-circle"></i> Nova Instância</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form id="createInstanceForm">
+          <div class="mb-3">
+            <label class="form-label">Nome <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" name="name" placeholder="Ex: Loja Principal" required maxlength="100">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Descrição</label>
+            <textarea class="form-control" name="description" rows="2" placeholder="Opcional" maxlength="500"></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-success" id="btnCreateInstance">
+          <i class="bi bi-check-lg"></i> Criar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>
+<script src="/js/dashboard.js"></script>
+</body>
+</html>

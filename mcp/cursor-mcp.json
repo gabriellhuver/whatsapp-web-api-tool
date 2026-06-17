@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "whatsapp-platform": {
+      "command": "node",
+      "args": [
+        "/CAMINHO/ABSOLUTO/para/whatsapp-web-api-tool/src/mcp/server.js"
+      ],
+      "env": {
+        "NODE_ENV": "development",
+        "MONGODB_URI": "mongodb://localhost:27017/whatsapp-platform",
+        "REDIS_HOST": "localhost",
+        "REDIS_PORT": "6379",
+        "SESSIONS_PATH": "/CAMINHO/ABSOLUTO/para/whatsapp-web-api-tool/sessions",
+        "PUPPETEER_EXECUTABLE_PATH": "",
+        "PUPPETEER_HEADLESS": "true",
+        "API_KEY": "wp_sua_chave_do_dashboard"
+      }
+    }
+  }
+}

@@ -1,0 +1,103 @@
+<%- include('../partials/header') %>
+
+<div class="page-header mb-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+  <div>
+    <h2 class="mb-0"><i class="bi bi-key"></i> API Keys</h2>
+    <small class="text-muted">Gerencie chaves de acesso para API REST e MCP</small>
+  </div>
+  <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#createKeyModal">
+    <i class="bi bi-plus-lg"></i> Nova API Key
+  </button>
+</div>
+
+<div class="alert alert-info">
+  <i class="bi bi-info-circle"></i>
+  A chave completa é exibida <strong>apenas uma vez</strong> na criação. Use o header <code>X-API-Key</code> nas requisições.
+</div>
+
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span>Chaves cadastradas</span>
+    <span class="badge bg-secondary" id="keys-count">0</span>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover table-dark mb-0">
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>Prefixo</th>
+            <th>Status</th>
+            <th>Último uso</th>
+            <th>Expira em</th>
+            <th>Criada em</th>
+            <th class="text-end">Ações</th>
+          </tr>
+        </thead>
+        <tbody id="api-keys-table">
+          <tr id="keys-empty">
+            <td colspan="7" class="text-center text-muted py-4">
+              <i class="bi bi-key"></i> Nenhuma API key criada
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="createKeyModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-plus-circle"></i> Nova API Key</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form id="createKeyForm">
+          <div class="mb-3">
+            <label class="form-label">Nome <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" name="name" placeholder="Ex: Integração CRM" required maxlength="100">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Expira em (opcional)</label>
+            <input type="datetime-local" class="form-control" name="expiresAt">
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-success" id="btnCreateKey">
+          <i class="bi bi-check-lg"></i> Criar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="showKeyModal" tabindex="-1" data-bs-backdrop="static">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title text-warning"><i class="bi bi-exclamation-triangle"></i> Copie sua API Key</h5>
+      </div>
+      <div class="modal-body">
+        <p class="text-muted small">Esta chave não será exibida novamente. Guarde em local seguro.</p>
+        <div class="input-group">
+          <input type="text" class="form-control font-monospace" id="created-key-value" readonly>
+          <button class="btn btn-outline-primary" type="button" id="btn-copy-key">
+            <i class="bi bi-clipboard"></i> Copiar
+          </button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Entendi</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>
+<script src="/js/api-keys.js"></script>
+</body>
+</html>

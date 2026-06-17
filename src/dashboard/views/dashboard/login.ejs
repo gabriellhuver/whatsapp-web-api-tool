@@ -1,0 +1,40 @@
+<%- include('../partials/header') %>
+
+<div class="row justify-content-center mt-5">
+  <div class="col-md-5 col-lg-4">
+    <div class="card login-card">
+      <div class="card-header text-center border-0 pt-4">
+        <div class="login-icon mb-2"><i class="bi bi-whatsapp"></i></div>
+        <h4 class="mb-1">WhatsApp Platform</h4>
+        <p class="text-muted small mb-0">Painel de gerenciamento de instâncias</p>
+      </div>
+      <div class="card-body">
+        <div id="login-error" class="alert alert-danger d-none" role="alert"></div>
+        <form id="loginForm">
+          <div class="mb-3">
+            <label class="form-label" for="email">Email</label>
+            <input type="email" class="form-control" id="email" name="email" placeholder="admin@localhost" required autocomplete="username">
+          </div>
+          <div class="mb-4">
+            <label class="form-label" for="password">Senha</label>
+            <input type="password" class="form-control" id="password" name="password" placeholder="••••••••" required autocomplete="current-password">
+          </div>
+          <button type="submit" class="btn btn-success w-100" id="btn-login">
+            <i class="bi bi-box-arrow-in-right"></i> Entrar
+          </button>
+        </form>
+        <hr class="border-secondary my-4">
+        <p class="text-center text-muted small mb-2">Primeiro acesso? Use as credenciais do <code>.env</code></p>
+        <div class="d-flex gap-2 justify-content-center">
+          <a href="/docs" class="btn btn-sm btn-outline-secondary" target="_blank">API Docs</a>
+          <a href="/health" class="btn btn-sm btn-outline-secondary" target="_blank">Health</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>
+<script src="/js/login.js"></script>
+</body>
+</html>

@@ -1,0 +1,186 @@
+<%- include('../partials/header') %>
+<% const instId = instance.id || instance._id; %>
+
+<div class="page-header mb-4">
+  <div class="d-flex align-items-center gap-3 flex-wrap">
+    <a href="/dashboard" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Voltar</a>
+    <div class="flex-grow-1">
+      <h2 class="mb-0"><%= instance.name %></h2>
+      <small class="text-muted"><%= instance.description || 'Sem descrição' %></small>
+      <% if (instance.lastError) { %>
+      <div class="alert alert-danger py-1 px-2 mt-2 mb-0 small"><i class="bi bi-exclamation-circle"></i> <%= instance.lastError %></div>
+      <% } %>
+    </div>
+    <span class="badge status-badge status-pill bg-<%= statusColor(instance.status) %>" id="instance-status" data-status="<%= instance.status %>">
+      <%= statusLabel(instance.status) %>
+    </span>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card mb-4">
+      <div class="card-header d-flex align-items-center gap-2">
+        <i class="bi bi-qr-code-scan text-success"></i>
+        <span>Autenticação</span>
+      </div>
+      <div class="card-body text-center">
+        <div id="qr-wrapper" class="qr-wrapper <%= qrData && qrData.qrImage ? 'has-qr' : '' %>">
+          <div id="qr-container">
+            <img id="qr-image" src="<%= qrData && qrData.qrImage ? qrData.qrImage : '' %>" alt="QR Code" class="img-fluid <%= qrData && qrData.qrImage ? '' : 'd-none' %>">
+            <div id="qr-placeholder" class="<%= qrData && qrData.qrImage ? 'd-none' : '' %>">
+              <i class="bi bi-qr-code display-4 text-muted"></i>
+              <p class="text-muted mt-2 mb-0">Clique em <strong>Iniciar</strong> para gerar o QR Code</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="action-buttons mt-3">
+          <button class="btn btn-success btn-action" id="btn-start" title="Iniciar"><i class="bi bi-play-fill"></i></button>
+          <button class="btn btn-warning btn-action" id="btn-stop" title="Parar"><i class="bi bi-stop-fill"></i></button>
+          <button class="btn btn-info btn-action" id="btn-restart" title="Reiniciar"><i class="bi bi-arrow-clockwise"></i></button>
+          <button class="btn btn-danger btn-action" id="btn-logout" title="Logout"><i class="bi bi-box-arrow-right"></i></button>
+        </div>
+
+        <hr class="border-secondary my-3">
+
+        <label class="form-label text-start w-100">Pairing Code</label>
+        <div class="input-group mb-2">
+          <span class="input-group-text"><i class="bi bi-phone"></i></span>
+          <input type="text" class="form-control" id="phone-number" placeholder="5511999999999">
+          <button class="btn btn-outline-primary" id="btn-pairing">Obter</button>
+        </div>
+        <div id="pairing-code" class="pairing-code-display"></div>
+      </div>
+    </div>
+
+    <div class="card mb-4">
+      <div class="card-header d-flex align-items-center gap-2">
+        <i class="bi bi-person-circle text-primary"></i>
+        <span>Perfil conectado</span>
+      </div>
+      <div class="card-body">
+        <div class="profile-card">
+          <img id="profile-avatar" src="<%= instance.profilePicture || '' %>" class="profile-avatar <%= instance.profilePicture ? '' : 'd-none' %>" alt="Avatar">
+          <div class="profile-info">
+            <div class="profile-row">
+              <span class="profile-label">Número</span>
+              <span class="profile-value" id="profile-phone"><%= instance.phoneNumber || '-' %></span>
+            </div>
+            <div class="profile-row">
+              <span class="profile-label">Nome</span>
+              <span class="profile-value" id="profile-name"><%= instance.pushName || '-' %></span>
+            </div>
+            <div class="profile-row">
+              <span class="profile-label">Plataforma</span>
+              <span class="profile-value" id="profile-platform"><%= instance.platform || '-' %></span>
+            </div>
+            <div class="profile-row">
+              <span class="profile-label">Uptime</span>
+              <span class="profile-value" id="profile-uptime"><%= instance.uptime || 0 %>s</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header d-flex align-items-center gap-2">
+        <i class="bi bi-send text-success"></i>
+        <span>Enviar mensagem</span>
+      </div>
+      <div class="card-body">
+        <div class="mb-2">
+          <label class="form-label">Destino</label>
+          <input type="text" class="form-control form-control-sm" id="msg-to" placeholder="5511999999999 ou chat ID">
+          <div class="form-text">Clique em um chat abaixo para preencher</div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Mensagem</label>
+          <textarea class="form-control" id="msg-body" rows="3" placeholder="Digite sua mensagem..."></textarea>
+        </div>
+        <button class="btn btn-success w-100" id="btn-send-message">
+          <i class="bi bi-send"></i> Enviar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card mb-4">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-terminal"></i> Logs</span>
+        <span class="badge bg-secondary">tempo real</span>
+      </div>
+      <div class="card-body p-0">
+        <div class="log-container" id="log-container">
+          <% if (!logs.length) { %>
+          <div class="empty-state" id="logs-empty"><i class="bi bi-inbox"></i> Nenhum log ainda</div>
+          <% } %>
+          <% logs.forEach(function(log) { %>
+          <div class="log-entry log-<%= log.level.toLowerCase() %>" data-log-id="<%= log.id %>">
+            <span class="log-time"><%= new Date(log.createdAt).toLocaleTimeString('pt-BR') %></span>
+            <span class="badge bg-<%= log.level === 'ERROR' ? 'danger' : log.level === 'WARN' ? 'warning' : 'info' %>"><%= log.level %></span>
+            <% if (log.event) { %><span class="badge bg-dark log-event"><%= eventLabel(log.event) %></span><% } %>
+            <span class="log-msg"><%= log.message %></span>
+          </div>
+          <% }); %>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mb-4">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-lightning-charge"></i> Eventos</span>
+        <span class="badge bg-secondary">tempo real</span>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive events-scroll">
+          <table class="table table-sm table-dark table-hover mb-0">
+            <thead><tr><th style="width:100px">Hora</th><th>Evento</th></tr></thead>
+            <tbody id="events-table">
+              <% if (!events.length) { %>
+              <tr id="events-empty"><td colspan="2" class="text-center text-muted py-3"><i class="bi bi-inbox"></i> Nenhum evento</td></tr>
+              <% } %>
+              <% events.forEach(function(evt) { %>
+              <tr>
+                <td><small><%= new Date(evt.createdAt).toLocaleTimeString('pt-BR') %></small></td>
+                <td>
+                  <span class="event-tag event-<%= evt.event %>"><%= eventLabel(evt.event) %></span>
+                  <% const summary = summarizeEventPayload(evt.event, evt.payload); %>
+                  <% if (summary) { %><small class="text-muted d-block mt-1"><%= summary %></small><% } %>
+                </td>
+              </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-chat-dots"></i> Chats recentes</span>
+        <button class="btn btn-sm btn-outline-primary" id="btn-load-chats">
+          <i class="bi bi-arrow-clockwise"></i> Atualizar
+        </button>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-sm table-dark table-hover mb-0">
+            <thead><tr><th>Nome</th><th>Tipo</th><th>Não lidas</th></tr></thead>
+            <tbody id="chats-table">
+              <tr id="chats-empty"><td colspan="3" class="text-center text-muted py-3"><i class="bi bi-chat"></i> Clique em Atualizar para carregar</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>
+<script>window.INSTANCE_ID = '<%= instId %>';</script>
+<script src="/js/instance-init.js"></script>
+</body>
+</html>

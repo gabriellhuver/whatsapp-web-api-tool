@@ -1,0 +1,111 @@
+<%- include('../partials/header') %>
+
+<div class="page-header mb-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+  <div>
+    <h2 class="mb-0"><i class="bi bi-broadcast"></i> Webhooks</h2>
+    <small class="text-muted">Configure endpoints HTTP por evento (plataforma ou WhatsApp)</small>
+  </div>
+  <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#webhookModal" id="btn-new-webhook">
+    <i class="bi bi-plus-lg"></i> Novo Webhook
+  </button>
+</div>
+
+<div class="alert alert-info">
+  <i class="bi bi-info-circle"></i>
+  Cada webhook recebe um POST JSON com <code>event</code>, <code>instanceId</code>, <code>timestamp</code> e <code>data</code>.
+  Se configurar um <strong>secret</strong>, validamos com o header <code>X-Webhook-Signature</code> (HMAC-SHA256).
+</div>
+
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span>Webhooks cadastrados</span>
+    <span class="badge bg-secondary" id="webhooks-count">0</span>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover table-dark mb-0">
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>URL</th>
+            <th>Instância</th>
+            <th>Eventos</th>
+            <th>Status</th>
+            <th>Último envio</th>
+            <th class="text-end">Ações</th>
+          </tr>
+        </thead>
+        <tbody id="webhooks-table">
+          <tr id="webhooks-empty">
+            <td colspan="7" class="text-center text-muted py-4">
+              <i class="bi bi-broadcast"></i> Nenhum webhook configurado
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="webhookModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="webhookModalTitle"><i class="bi bi-plus-circle"></i> Novo Webhook</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form id="webhookForm">
+          <input type="hidden" name="id" id="webhook-id">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Nome <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" name="name" required maxlength="100" placeholder="Ex: CRM produção">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Instância</label>
+              <select class="form-select" name="instanceId" id="webhook-instance">
+                <option value="">Todas as instâncias</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label">URL <span class="text-danger">*</span></label>
+              <input type="url" class="form-control" name="url" required placeholder="https://seu-servidor.com/webhook">
+            </div>
+            <div class="col-md-8">
+              <label class="form-label">Secret (opcional)</label>
+              <input type="text" class="form-control" name="secret" maxlength="256" placeholder="Para assinatura HMAC">
+            </div>
+            <div class="col-md-4 d-flex align-items-end">
+              <div class="form-check form-switch mb-2">
+                <input class="form-check-input" type="checkbox" name="isActive" id="webhook-active" checked>
+                <label class="form-check-label" for="webhook-active">Ativo</label>
+              </div>
+            </div>
+          </div>
+
+          <hr class="my-4">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <label class="form-label mb-0">Eventos <span class="text-danger">*</span></label>
+            <div class="btn-group btn-group-sm">
+              <button type="button" class="btn btn-outline-secondary" id="btn-select-all-events">Todos</button>
+              <button type="button" class="btn btn-outline-secondary" id="btn-clear-events">Limpar</button>
+            </div>
+          </div>
+          <div id="events-container" class="row g-2"></div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-success" id="btn-save-webhook">
+          <i class="bi bi-check-lg"></i> Salvar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>
+<script src="/js/webhooks.js"></script>
+</body>
+</html>

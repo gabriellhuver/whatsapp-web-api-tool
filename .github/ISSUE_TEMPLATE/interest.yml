@@ -1,0 +1,37 @@
+name: Tenho interesse no AgentBridge
+description: Quero saber mais sobre o produto, parcerias ou uso comercial
+title: "[Interesse] "
+labels: ["interest"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado pelo interesse no AgentBridge! Conte um pouco sobre seu caso de uso.
+
+  - type: textarea
+    id: use_case
+    attributes:
+      label: Caso de uso
+      description: O que você quer construir ou automatizar?
+      placeholder: Ex. conectar meu agente OpenAI ao WhatsApp para atendimento...
+    validations:
+      required: true
+
+  - type: dropdown
+    id: deployment
+    attributes:
+      label: Preferência de deploy
+      options:
+        - Self-hosted (instalar no meu servidor)
+        - Cloud (hospedagem gerenciada)
+        - Ainda não sei
+    validations:
+      required: true
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: Mais detalhes (opcional)
+      description: Stack atual, volume de mensagens, integrações desejadas...
+    validations:
+      required: false
